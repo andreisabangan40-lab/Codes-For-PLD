@@ -15,7 +15,6 @@ struct Transaction {
     int quantity;
     double total;
     double amountPaid;
-    double change;
 };
 
 vector<Transaction> transactionHistory;
@@ -83,12 +82,9 @@ bool processPayment(double total) {
         }
     }
 
-    double change = amountPaid - total;
-    
     cout << "\n=== PAYMENT SUCCESSFUL ===\n";
     cout << "Total: ₱" << fixed << setprecision(2) << total << endl;
     cout << "Amount Paid: ₱" << fixed << setprecision(2) << amountPaid << endl;
-    cout << "Change: ₱" << fixed << setprecision(2) << change << endl;
     
     return true;
 }
@@ -104,20 +100,18 @@ void viewTransactionHistory() {
     cout << left << setw(20) << "Item" 
          << setw(😎 << "Qty" 
          << setw(12) << "Total" 
-         << setw(12) << "Paid" 
-         << setw(12) << "Change" << endl;
-    cout << "------------------------------------------------------------\n";
+         << setw(12) << "Paid" << endl;
+    cout << "--------------------------------------------------------\n";
     
     for (const auto& transaction : transactionHistory) {
         cout << left << setw(20) << transaction.itemName
              << setw(😎 << transaction.quantity
              << "₱" << setw(11) << transaction.total
-             << "₱" << setw(11) << transaction.amountPaid
-             << "₱" << setw(11) << transaction.change << endl;
+             << "₱" << setw(11) << transaction.amountPaid << endl;
         totalSales += transaction.total;
     }
     
-    cout << "------------------------------------------------------------\n";
+    cout << "--------------------------------------------------------\n";
     cout << "Total Sales: ₱" << fixed << setprecision(2) << totalSales << endl;
     cout << "Salamat sa mga bumili, mwahhh! 💖\n";
 }
@@ -216,7 +210,6 @@ void orderItem(Item items[], int size) {
             t.quantity = qty;
             t.total = total;
             t.amountPaid = total;
-            t.change = 0;
             transactionHistory.push_back(t);
             
             cout << "\nSalamat sa order, mwahhh! 💕\n";
@@ -244,23 +237,10 @@ void orderItem(Item items[], int size) {
 
 void displayTitle() {
     cout << "\n";
-    cout << "   █████╗ ███╗   ██╗██████╗ ██████╗ ███████╗██╗███████╗\n";
-    cout << "  ██╔══██╗████╗  ██║██╔══██╗██╔══██╗██╔════╝██║██╔════╝\n";
-    cout << "  ███████║██╔██╗ ██║██║  ██║██████╔╝█████╗  ██║███████╗\n";
-    cout << "  ██╔══██║██║╚██╗██║██║  ██║██╔══██╗██╔══╝  ██║╚════██║\n";
-    cout << "  ██║  ██║██║ ╚████║██████╔╝██║  ██║███████╗██║███████╗\n";
-    cout << "  ╚═╝  ╚═╝╚═╝  ╚═══╝╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝╚══════╝\n";
+    cout << "=========================================\n";
+    cout << "        🥖 ANDREI SABAKERY 🥨\n";
+    cout << "=========================================\n";
     cout << "\n";
-    cout << "  ███████╗ █████╗ ██████╗  █████╗ ██╗  ██╗███████╗██████╗ ██╗   ██╗\n";
-    cout << "  ██╔════╝██╔══██╗██╔══██╗██╔══██╗██║ ██╔╝██╔════╝██╔══██╗╚██╗ ██╔╝\n";
-    cout << "  ███████╗███████║██████╔╝███████║█████╔╝ █████╗  ██████╔╝ ╚████╔╝ \n";
-    cout << "  ╚════██║██╔══██║██╔══██╗██╔══██║██╔═██╗ ██╔══╝  ██╔══██╗  ╚██╔╝  \n";
-    cout << "  ███████║██║  ██║██████╔╝██║  ██║██║  ██╗███████╗██║  ██║   ██║   \n";
-    cout << "  ╚══════╝╚═╝  ╚═╝╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝   ╚═╝   \n";
-    cout << "\n";
-    cout << "              WELCOME TO ANDREI'S BAKERY!\n";
-    cout << "        Where every loaf is baked with love! 🍞\n";
-    cout << "=============================================================\n";
 }
 
 int main() {
