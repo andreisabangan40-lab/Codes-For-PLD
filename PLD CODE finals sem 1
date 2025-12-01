@@ -1,0 +1,336 @@
+#include <iostream>
+#include <iomanip>
+#include <limits>
+#include <vector>
+using namespace std;
+
+struct Item {
+    string name;
+    double price;
+    int stock;
+};
+
+struct Transaction {
+    string itemName;
+    int quantity;
+    double total;
+    double amountPaid;
+    double change;
+};
+
+vector<Transaction> transactionHistory;
+
+void showInventory(Item items[], int size) {
+    cout << "\n======= ANDREI SABAKERY INVENTORY =======\n";
+    cout << left << setw(20) << "Item"
+         << setw(12) << "Price"
+         << setw(10) << "Stock\n";
+    cout << "------------------------------------------\n";
+
+    for (int i = 0; i < size; i++) {
+        cout << left << setw(20) << items[i].name
+             << "₱" << setw(11) << items[i].price
+             << setw(10) << items[i].stock << endl;
+    }
+}
+
+bool processPayment(double total) {
+    double amountPaid;
+    string input;
+    
+    cout << "\n======= PAYMENT SYSTEM =======\n";
+    cout << "Total Amount: ₱" << fixed << setprecision(2) << total << endl;
+    
+    while (true) {
+        cout << "Enter amount paid: ₱";
+        cin >> input;
+
+        bool valid = true;
+        bool hasDecimal = false;
+        for (int i = 0; i < input.length(); i++) {
+            if (input[i] == '.') {
+                if (hasDecimal) {
+                    valid = false;
+                    break;
+                }
+                hasDecimal = true;
+            } else if (!isdigit(input[i]) && input[i] != '.') {
+                valid = false;
+                break;
+            }
+        }
+
+        if (!valid) {
+            cout << "Invalid input! Please enter a valid amount.\n";
+            continue;
+        }
+
+        amountPaid = stod(input);
+
+        if (amountPaid < total) {
+            cout << "Insufficient payment! You need at least ₱" << fixed << setprecision(2) << total << endl;
+            
+            string cancelChoice;
+            cout << "Do you want to cancel the order? (y/n): ";
+            cin >> cancelChoice;
+            
+            if (cancelChoice == "y" || cancelChoice == "Y") {
+                cout << "Order cancelled, salamat mwahhh!\n";
+                return false;
+            }
+        } else {
+            break;
+        }
+    }
+
+    double change = amountPaid - total;
+    
+    cout << "\n=== PAYMENT SUCCESSFUL ===\n";
+    cout << "Total: ₱" << fixed << setprecision(2) << total << endl;
+    cout << "Amount Paid: ₱" << fixed << setprecision(2) << amountPaid << endl;
+    cout << "Change: ₱" << fixed << setprecision(2) << change << endl;
+    
+    return true;
+}
+
+void viewTransactionHistory() {
+    cout << "\n======= TRANSACTION HISTORY =======\n";
+    if (transactionHistory.empty()) {
+        cout << "No transactions recorded yet, salamat mwahhh!\n";
+        return;
+    }
+    
+    double totalSales = 0;
+    cout << left << setw(20) << "Item" 
+         << setw(😎 << "Qty" 
+         << setw(12) << "Total" 
+         << setw(12) << "Paid" 
+         << setw(12) << "Change" << endl;
+    cout << "------------------------------------------------------------\n";
+    
+    for (const auto& transaction : transactionHistory) {
+        cout << left << setw(20) << transaction.itemName
+             << setw(😎 << transaction.quantity
+             << "₱" << setw(11) << transaction.total
+             << "₱" << setw(11) << transaction.amountPaid
+             << "₱" << setw(11) << transaction.change << endl;
+        totalSales += transaction.total;
+    }
+    
+    cout << "------------------------------------------------------------\n";
+    cout << "Total Sales: ₱" << fixed << setprecision(2) << totalSales << endl;
+    cout << "Salamat sa mga bumili, mwahhh! 💖\n";
+}
+
+void orderItem(Item items[], int size) {
+    string input;
+    bool orderAgain = true;
+
+    while (orderAgain) {
+        int choice, qty;
+
+        cout << "\n======= ORDER MENU =======\n";
+        for (int i = 0; i < size; i++) {
+            cout << i + 1 << ". " << items[i].name
+                 << " - ₱" << items[i].price
+                 << " (Stock: " << items[i].stock << ")\n";
+        }
+        cout << "0. Back to Main Menu\n";
+
+        while (true) {
+            cout << "\nEnter item number: ";
+            cin >> input;
+
+            bool valid = true;
+            for (char c : input) {
+                if (!isdigit(c)) {
+                    valid = false;
+                    break;
+                }
+            }
+
+            if (!valid) {
+                cout << "Invalid input! Please enter a number.\n";
+                continue;
+            }
+
+            choice = stoi(input);
+
+            if (choice == 0) {
+                cout << "Salamat, mwahhh! Balik ka ha!\n";
+                return;
+            }
+
+            if (choice < 1 || choice > size) {
+                cout << "Invalid choice! Please select between 1 and " << size << ".\n";
+                continue;
+            }
+
+            break;
+        }
+
+        while (true) {
+            cout << "Enter quantity: ";
+            cin >> input;
+
+            bool valid = true;
+            for (char c : input) {
+                if (!isdigit(c)) {
+                    valid = false;
+                    break;
+                }
+            }
+
+            if (!valid) {
+                cout << "Invalid input! Please enter a positive number.\n";
+                continue;
+            }
+
+            qty = stoi(input);
+
+            if (qty <= 0) {
+                cout << "Quantity must be at least 1!\n";
+                continue;
+            }
+
+            if (qty > items[choice - 1].stock) {
+                cout << "Not enough stock available! Only " << items[choice - 1].stock << " left.\n";
+                continue;
+            }
+
+            break;
+        }
+
+        double total = qty * items[choice - 1].price;
+        
+        cout << "\nOrder Summary:\n";
+        cout << "Item: " << items[choice - 1].name << endl;
+        cout << "Quantity: " << qty << endl;
+        cout << "Total: ₱" << fixed << setprecision(2) << total << endl;
+
+        if (processPayment(total)) {
+            items[choice - 1].stock -= qty;
+            
+            Transaction t;
+            t.itemName = items[choice - 1].name;
+            t.quantity = qty;
+            t.total = total;
+            t.amountPaid = total;
+            t.change = 0;
+            transactionHistory.push_back(t);
+            
+            cout << "\nSalamat sa order, mwahhh! 💕\n";
+        } else {
+            cout << "Order was not completed, salamat parin mwahhh!\n";
+        }
+
+        while (true) {
+            cout << "\nWould you like to order again? (y/n): ";
+            cin >> input;
+
+            if (input == "y" || input == "Y" || input == "yes" || input == "YES") {
+                orderAgain = true;
+                break;
+            } else if (input == "n" || input == "N" || input == "no" || input == "NO") {
+                orderAgain = false;
+                cout << "Salamat, mwahhh! Balik ka ulit! 😘\n";
+                break;
+            } else {
+                cout << "Please enter 'y' for yes or 'n' for no.\n";
+            }
+        }
+    }
+}
+
+void displayTitle() {
+    cout << "\n";
+    cout << "   █████╗ ███╗   ██╗██████╗ ██████╗ ███████╗██╗███████╗\n";
+    cout << "  ██╔══██╗████╗  ██║██╔══██╗██╔══██╗██╔════╝██║██╔════╝\n";
+    cout << "  ███████║██╔██╗ ██║██║  ██║██████╔╝█████╗  ██║███████╗\n";
+    cout << "  ██╔══██║██║╚██╗██║██║  ██║██╔══██╗██╔══╝  ██║╚════██║\n";
+    cout << "  ██║  ██║██║ ╚████║██████╔╝██║  ██║███████╗██║███████╗\n";
+    cout << "  ╚═╝  ╚═╝╚═╝  ╚═══╝╚═════╝ ╚═╝  ╚═╝╚══════╝╚═╝╚══════╝\n";
+    cout << "\n";
+    cout << "  ███████╗ █████╗ ██████╗  █████╗ ██╗  ██╗███████╗██████╗ ██╗   ██╗\n";
+    cout << "  ██╔════╝██╔══██╗██╔══██╗██╔══██╗██║ ██╔╝██╔════╝██╔══██╗╚██╗ ██╔╝\n";
+    cout << "  ███████╗███████║██████╔╝███████║█████╔╝ █████╗  ██████╔╝ ╚████╔╝ \n";
+    cout << "  ╚════██║██╔══██║██╔══██╗██╔══██║██╔═██╗ ██╔══╝  ██╔══██╗  ╚██╔╝  \n";
+    cout << "  ███████║██║  ██║██████╔╝██║  ██║██║  ██╗███████╗██║  ██║   ██║   \n";
+    cout << "  ╚══════╝╚═╝  ╚═╝╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝   ╚═╝   \n";
+    cout << "\n";
+    cout << "              WELCOME TO ANDREI'S BAKERY!\n";
+    cout << "        Where every loaf is baked with love! 🍞\n";
+    cout << "=============================================================\n";
+}
+
+int main() {
+    Item bakery[5] = {
+        {"Pandesal", 2.50, 100},
+        {"Ensaimada", 35.00, 25},
+        {"Pan de Coco", 8.00, 40},
+        {"Spanish Bread", 7.50, 45},
+        {"Monay", 5.00, 60}
+    };
+
+    int option;
+    string input;
+
+    do {
+        displayTitle();
+        cout << "1. View Inventory\n";
+        cout << "2. Order Items\n";
+        cout << "3. View Transaction History\n";
+        cout << "4. Exit\n";
+        
+        while (true) {
+            cout << "Choose an option: ";
+            cin >> input;
+
+            bool valid = true;
+            for (char c : input) {
+                if (!isdigit(c)) {
+                    valid = false;
+                    break;
+                }
+            }
+
+            if (!valid) {
+                cout << "Invalid input! Please enter 1, 2, 3, or 4.\n";
+                continue;
+            }
+
+            option = stoi(input);
+            
+            if (option < 1 || option > 4) {
+                cout << "Invalid option! Please choose 1, 2, 3, or 4.\n";
+                continue;
+            }
+            
+            break;
+        }
+
+        switch(option) {
+            case 1:
+                showInventory(bakery, 5);
+                break;
+            case 2:
+                orderItem(bakery, 5);
+                break;
+            case 3:
+                viewTransactionHistory();
+                break;
+            case 4:
+                cout << "\nSalamat, mwahhh! 💋\n";
+                cout << "Thank you for visiting Andrei Sabakery! 🥖\n";
+                break;
+        }
+        
+        if (option != 4) {
+            cout << "\nPress enter to continue...";
+            cin.ignore();
+            cin.get();
+        }
+    } while (option != 4);
+
+    return 0;
+}
